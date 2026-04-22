@@ -29,6 +29,7 @@ yarn-error.log*
 # Firebase native config files (keep private for open-source repos)
 **/android/app/google-services.json
 **/ios/Runner/GoogleService-Info.plist
+ecosort-app/lib/firebase_options.dart
 
 # IDE / OS noise
 .idea/

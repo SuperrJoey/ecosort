@@ -46,11 +46,15 @@ Required environment variables are documented in `ecosort-backend/.env.example`.
 ```bash
 cd ecosort-app
 flutter pub get
+flutterfire configure
 flutter run
 ```
+
+The generated `ecosort-app/lib/firebase_options.dart` file is intentionally ignored from git to avoid publishing project-specific Firebase credentials/config.
 
 ## Notes for GitHub
 
 - Private/internal docs are excluded from version control (`checklist.md`, `EcoSort_Full_Report.md`)
 - Environment files are ignored by default, while `*.env.example` files stay trackable
+- FlutterFire generated file (`ecosort-app/lib/firebase_options.dart`) is ignored
 - Build artifacts and dependency folders are ignored for a cleaner repo
