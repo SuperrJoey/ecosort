@@ -1,0 +1,101 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Authenticated helper: true when the request's ID token carries
+    // the `admin: true` custom claim set by
+    // ecosort-backend/scripts/setAdmin.js.
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.admin == true;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // -----------------------------------------------------------------
+    // Municipal policies: read by anyone (including signed-out users
+    // viewing schedules on the web build), but only admins may write.
+    // -----------------------------------------------------------------
+    match /municipal_policies/{cityId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // -----------------------------------------------------------------
+    // Issue reports: citizens create and read their own; admins can
+    // read every report and update status fields (triage).
+    // -----------------------------------------------------------------
+    match /issue_reports/{reportId} {
+      allow create: if isSignedIn()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'pending';
+
+      allow read: if isSignedIn()
+                  && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // -----------------------------------------------------------------
+    // Per-user notifications inbox. Only the owner can read/update/
+    // delete their own notifications, but admins may create new ones
+    // in any user's inbox (used for report replies).
+    // -----------------------------------------------------------------
+    match /users/{uid}/notifications/{notificationId} {
+      allow read, update, delete:
+          if isSignedIn() && request.auth.uid == uid;
+      allow create: if isAdmin()
+                     || (isSignedIn() && request.auth.uid == uid);
+    }
+
+    // -----------------------------------------------------------------
+    // Per-user pickup queue. Owner has full read/write; admins may
+    // update (e.g. mark items as collected) but not create or delete
+    // on the citizen's behalf.
+    // -----------------------------------------------------------------
+    match /users/{uid}/pickup_queue/{itemId} {
+      allow read, create, delete:
+          if isSignedIn() && request.auth.uid == uid;
+      allow update:
+          if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+    }
+
+    // -----------------------------------------------------------------
+    // Per-user data: scans, settings, etc. Only the owning user can
+    // read/write their subtree. Specific subcollections above take
+    // precedence.
+    // -----------------------------------------------------------------
+    match /users/{uid}/{document=**} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // -----------------------------------------------------------------
+    // Admin-only collection-group access to every user's scans so the
+    // admin dashboard can aggregate pickup volume by category across
+    // all users. Does not grant write access - admins don't overwrite
+    // user scan history.
+    // -----------------------------------------------------------------
+    match /{path=**}/scans/{scanId} {
+      allow read: if isAdmin();
+    }
+
+    // -----------------------------------------------------------------
+    // Admin-only collection-group access to every user's pickup queue
+    // so the admin dashboard can aggregate "Today's collection" across
+    // all citizens.
+    // -----------------------------------------------------------------
+    match /{path=**}/pickup_queue/{itemId} {
+      allow read: if isAdmin();
+    }
+
+    // Catch-all: deny. Add explicit matches above for any new
+    // top-level collections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

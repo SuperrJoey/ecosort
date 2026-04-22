@@ -1,0 +1,40 @@
+# Private project notes/docs
+checklist.md
+EcoSort_Full_Report.md
+EcoSort*Report*.md
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Node.js
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Flutter / Dart generated
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+**/build/
+**/coverage/
+
+# Firebase native config files (keep private for open-source repos)
+**/android/app/google-services.json
+**/ios/Runner/GoogleService-Info.plist
+
+# IDE / OS noise
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+design/
